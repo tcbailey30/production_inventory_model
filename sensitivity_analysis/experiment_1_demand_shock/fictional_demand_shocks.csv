@@ -1,8 +1,0 @@
-scenario,product,quarter,demand_category,additional_units,explanation
-S1_Internal,P3,FY Q3,D3,3,Hypothetical internal demand surge
-S1_Internal,P3,FY Q4,D3,2,Hypothetical internal demand surge
-S1_Internal,P4,FY Q3,D3,2,Hypothetical internal demand surge
-S1_Internal,P4,FY Q4,D3,2,Hypothetical internal demand surge
-S2_External,P2,FY Q3,D4,1,Hypothetical external demand surge
-S2_External,P3,FY Q3,D4,1,Hypothetical external demand surge
-S2_External,P3,FY Q4,D4,1,Hypothetical external demand surge

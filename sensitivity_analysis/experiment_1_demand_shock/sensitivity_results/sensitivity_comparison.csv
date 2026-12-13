@@ -1,5 +1,0 @@
-scenario,additional_demand,total_demand,solver_status,optimal_cost_CU,production_units,final_inventory_units,production_cost_CU,holding_cost_CU,capacity_binding_count,reserve_binding_count,quarterly_budget_binding_count,explanation
-S0_Baseline,0,376,OPTIMAL,1331.95,181,35,1258.00,73.95,10,7,0,"All modeled demand, reserve, capacity and budget constraints satisfied"
-S1_Internal,9,385,OPTIMAL,1449.35,190,35,1370.00,79.35,11,5,0,"All modeled demand, reserve, capacity and budget constraints satisfied"
-S2_External,3,379,OPTIMAL,1361.80,184,35,1286.00,75.80,11,7,0,"All modeled demand, reserve, capacity and budget constraints satisfied"
-S3_Combined,12,388,INFEASIBLE_OR_NO_PROVEN_OPTIMUM,,,,,,,,,"No proven optimal solution: The problem is infeasible. (HiGHS Status 8: model_status is Infeasible; primal_status is None). Check demand, reserves, production limits, and budgets."
