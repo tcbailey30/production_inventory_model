@@ -140,5 +140,3 @@ Potential extensions to the model include:
 - Prioritizing demand when resources are insufficient
 
 These improvements could make the model more applicable to complex production and inventory planning problems.
-
-**Author:** Timothy Bailey
