@@ -141,14 +141,4 @@ Potential extensions to the model include:
 
 These improvements could make the model more applicable to complex production and inventory planning problems.
 
-## Project Information
-
-**Course:** IMSE 780 — Methods of Operations Research
-
-**Institution:** Kansas State University
-
 **Author:** Timothy Bailey
-
-**Academic Year:** Fall 2026
-
-**Data:** Independently generated synthetic inputs for academic research.
