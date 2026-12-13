@@ -1,84 +1,154 @@
-# IMSE 780 — Production and Inventory Optimization (Baseline V1.0)
 
-This package contains a **complete, reproducible Python integer programming model** for the fictional products P1–P4 across the four quarters of FY2027.
+# IMSE 780 — Munitions Resource Allocation and Production Planning
 
-## Contents
+## Project Overview
 
-| File | Purpose |
-| --- | --- |
-| `IMSE780_Production_Inventory_Model.py` | Documented optimization model and verification checks |
-| `IMSE780_FY2027_Model_Inputs.csv` | Sixteen product-quarter input rows extracted from the clean V1.6 dataset |
-| `production_inventory_schedule.csv` | Verified optimal decisions and inventory balances |
-| `quarterly_budget_verification.csv` | Verified quarterly spending versus available budgets |
-| `model_summary.txt` | Solver result and important totals |
+This project develops a deterministic Integer Linear Programming (ILP) model to evaluate multi-period production and inventory planning.
 
-The original source Excel workbook is `IMSE780_MILP_Clean_Dataset_V1_6.xlsx` (supplied separately). The model runs directly from the CSV snapshot to keep its dependencies simple. **If you revise Excel inputs, also update the CSV before running the model again.**
+The model considers four fictional products (P1–P4) over four quarters of Fiscal Year 2027. The objective is to minimize production and inventory holding costs while satisfying demand, production capacity, budget, and minimum inventory reserve requirements.
 
-## How to run
+The project is motivated by munitions resource allocation challenges. All numerical inputs, including production capacities, demand, inventories, and costs, are synthetic and do not represent actual military data.
 
-1. Install Python 3.10 or later.
-2. Open Terminal (macOS) or Command Prompt (Windows) in the folder containing the `.py` and `.csv` files.
-3. Install packages:
+## Repository Contents
 
-   ```bash
-   python3 -m pip install numpy scipy
-   ```
+| File | Description |
+|---|---|
+| `IMSE780_Production_Inventory_Model.py` | Python implementation of the baseline ILP model |
+| `IMSE780_FY2027_Model_Inputs.csv` | Baseline production and inventory parameters |
+| `FY2027_Baseline_Demand_By_Category.csv` | Synthetic demand data by product and category |
+| `fictional_demand_shocks.csv` | Increased-demand scenarios used in sensitivity analysis |
+| `results/` | Baseline and sensitivity analysis results |
 
-4. Solve the model:
+### Results Files
 
-   ```bash
-   python3 IMSE780_Production_Inventory_Model.py
-   ```
+The `results` folder contains:
 
-   On Windows, use `python` or `py` instead of `python3` if appropriate.
+| File | Description |
+|---|---|
+| `scenario_comparison.csv` | Summary of all four demand scenarios |
+| `fixed_production_quarterly_inventory.csv` | Quarterly inventory under fixed production |
+| `fixed_production_product_inventory.csv` | Product-level inventory and reserve verification |
+| `optimized_production_inventory.csv` | Reoptimized production and inventory schedules |
+| `optimized_quarterly_budget.csv` | Quarterly spending and budget verification |
 
-5. Look in the automatically created `IMSE780_Model_Results/` folder for the CSV results and summary.
+## Mathematical Model
 
-Alternatively, specify paths:
+### Decision Variables
 
-```bash
-python3 IMSE780_Production_Inventory_Model.py --inputs IMSE780_FY2027_Model_Inputs.csv --output output
-```
+- \(x_{it}\): Quantity of product \(i\) produced during quarter \(t\)
+- \(S_{it}\): Ending inventory of product \(i\) during quarter \(t\)
 
-## Mathematical formulation
+Both decision variables are nonnegative integers.
 
-**Sets:** \(I=\{P1,P2,P3,P4\}\), \(T=\{FY\ Q1, FY\ Q2, FY\ Q3, FY\ Q4\}\).
+### Objective Function
 
-**Decision variables:** \(x_{it}\) = units produced; \(S_{it}\) = end-of-quarter inventory; both nonnegative integers.
+Minimize total production and inventory holding costs:
 
-**Parameters:** \(c_{it}\) = production cost, \(h_{it}\) = inventory holding cost, \(a_{it}\) = scheduled receipts, \(D_{it}\) = required total demand, \(R_{it}\) = reserve floor, \(P_{it}^{max}\) = production capacity, and \(B_t\) = quarterly budget.
+$$
+\min Z = \sum_{i \in I}\sum_{t \in T}
+(c_{it}x_{it}+h_{it}S_{it})
+$$
 
-**Objective:**
+### Constraints
 
-\[
-\min Z=\sum_{i\in I}\sum_{t\in T}(c_{it}x_{it}+h_{it}S_{it})
-\]
+The model includes:
 
-**Constraints:**
+1. Inventory balance
+2. Minimum inventory reserve requirements
+3. Quarterly production capacity limits
+4. Quarterly budget limitations
+5. Nonnegative integer decision variables
 
-\[
-\begin{aligned}
-S_{it} &= S_{i,t-1}+x_{it}+a_{it}-D_{it} &&\forall i,t\\
-S_{it} &\ge R_{it} &&\forall i,t\\
-x_{it} &\le P_{it}^{max} &&\forall i,t\\
-\sum_{i\in I}(c_{it}x_{it}+h_{it}S_{it}) &\le B_t &&\forall t\\
-S_{i0} &= I_i^0 &&\forall i\\
-x_{it},S_{it} &\in\mathbb{Z}_{\ge0} &&\forall i,t.
-\end{aligned}
-\]
+Demand must be fully satisfied, and production and inventory quantities are determined for each product and quarter.
 
-**Assumptions:** Demand is deterministic and must be fully met (mandatory + flexible are both included). Fixed scheduled receipts become available within their designated quarter. Newly produced units also become available in the same quarter. Reserve floors are protected ending inventory rather than extra consumed demand. Inventory holding costs are charged against ending inventory. No setup costs, variable labor costs, unmet-demand penalties, or real-world missile stockpile or production data are included.
+## Computational Methodology
 
-**Terminology:** As written, this is a pure **integer linear program (ILP)** rather than a strictly mixed-integer linear program (MILP), because both classes of decision variables are integer. It is solved with the HiGHS mixed-integer solver through `scipy.optimize.milp`.
+The model was implemented in Python using SciPy's `scipy.optimize.milp` function and the HiGHS optimization solver.
 
-## Expected results with the provided input CSV
+The baseline model was solved using the synthetic FY2027 dataset. Results were verified against inventory balances, production limits, reserve requirements, and quarterly budgets.
 
-- **Optimal objective:** 1331.95 fictional cost units (CU)
-- Production portion: 1258.00 CU
-- Holding portion: 73.95 CU
-- Production units: 181
-- Demand satisfied: 376
-- Sum of end-of-FY2027 inventories: 35
-- All 16 inventory balances, reserves, production ceilings, and all four quarterly budgets pass the script's independent checks.
+## Baseline Optimization Results
 
-**Data provenance:** The values are independently invented for this academic simulation. Public missile prices and appropriations in the V1.6 workbook are research context only and **not coefficients** in this optimization.
+| Measure | Result |
+|---|---:|
+| Total demand | 376 units |
+| Total production | 181 units |
+| Final inventory | 35 units |
+| Production cost | 1,258.00 CU |
+| Inventory holding cost | 73.95 CU |
+| Optimal total cost | 1,331.95 CU |
+
+The baseline solution satisfied all modeled constraints.
+
+## Sensitivity Analysis
+
+Two analyses were conducted to examine the effects of increased demand.
+
+### Analysis 1: Increased Demand with Fixed Production
+
+The original baseline production schedule was held constant at 181 units while demand was increased.
+
+| Scenario | Total Demand | Final Inventory |
+|---|---:|---:|
+| S0 — Baseline | 376 | 35 |
+| S1 — Internal Increase | 385 | 26 |
+| S2 — External Increase | 379 | 32 |
+| S3 — Combined Increase | 388 | 23 |
+
+Increased demand reduced ending inventory and resulted in violations of the minimum reserve requirements.
+
+These results represent inventory calculations rather than new optimized solutions.
+
+### Analysis 2: Increased Demand with Adjusted Production
+
+The same demand scenarios were evaluated by allowing the ILP model to adjust production in anticipation of future requirements.
+
+| Scenario | Production | Optimal Cost (CU) | Result |
+|---|---:|---:|---|
+| S0 — Baseline | 181 | 1,331.95 | Optimal |
+| S1 — Internal Increase | 190 | 1,449.35 | Optimal |
+| S2 — External Increase | 184 | 1,361.80 | Optimal |
+| S3 — Combined Increase | N/A | N/A | Infeasible |
+
+The model increased production in earlier quarters to maintain the required inventory reserves.
+
+However, the combined demand scenario exceeded the available production capacity for Product P3, making the problem infeasible under the modeled constraints.
+
+## Running the Baseline Model
+
+The baseline model can be executed using Python 3.10 or later.
+
+Install the required libraries:
+
+    python3 -m pip install numpy scipy
+
+Run the model:
+
+    python3 IMSE780_Production_Inventory_Model.py
+
+Results are automatically saved to the `IMSE780_Model_Results/` folder.
+
+The sensitivity analysis results are included in the repository as CSV files. The separate sensitivity scripts and intermediate experiment files are not included in this final submission.
+
+## Future Improvements
+
+Potential extensions to the model include:
+
+- Incorporating uncertainty in demand using stochastic or robust optimization
+- Integrating production and transportation decisions
+- Accounting for manufacturing and delivery lead times
+- Prioritizing demand when resources are insufficient
+
+These improvements could make the model more applicable to complex production and inventory planning problems.
+
+## Project Information
+
+**Course:** IMSE 780 — Methods of Operations Research
+
+**Institution:** Kansas State University
+
+**Author:** Timothy Bailey
+
+**Academic Year:** Fall 2026
+
+**Data:** Independently generated synthetic inputs for academic research.
