@@ -1,0 +1,17 @@
+scenario,quarter,fixed_production,scheduled_receipts,total_demand,ending_inventory,total_reserve_floor,sum_product_reserve_shortfalls,all_product_reserves_met
+S0_Baseline,FY Q1,21,19,79,115,35,0,YES
+S0_Baseline,FY Q2,53,22,91,99,35,0,YES
+S0_Baseline,FY Q3,57,21,109,68,35,0,YES
+S0_Baseline,FY Q4,50,14,97,35,35,0,YES
+S1_Internal,FY Q1,21,19,79,115,35,0,YES
+S1_Internal,FY Q2,53,22,91,99,35,0,YES
+S1_Internal,FY Q3,57,21,114,63,35,2,NO
+S1_Internal,FY Q4,50,14,101,26,35,9,NO
+S2_External,FY Q1,21,19,79,115,35,0,YES
+S2_External,FY Q2,53,22,91,99,35,0,YES
+S2_External,FY Q3,57,21,111,66,35,0,YES
+S2_External,FY Q4,50,14,98,32,35,3,NO
+S3_Combined,FY Q1,21,19,79,115,35,0,YES
+S3_Combined,FY Q2,53,22,91,99,35,0,YES
+S3_Combined,FY Q3,57,21,116,61,35,2,NO
+S3_Combined,FY Q4,50,14,102,23,35,12,NO

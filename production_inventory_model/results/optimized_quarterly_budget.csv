@@ -1,0 +1,13 @@
+scenario,quarter,spending_CU,budget_CU,unused_budget_CU
+S0_Baseline,FY Q1,223.1,380.0,156.9
+S0_Baseline,FY Q2,386.65,470.0,83.35
+S0_Baseline,FY Q3,395.6,500.0,104.4
+S0_Baseline,FY Q4,326.6,500.0,173.4
+S1_Internal,FY Q1,301.55,380.0,78.45
+S1_Internal,FY Q2,389.1,470.0,80.9
+S1_Internal,FY Q3,396.1,500.0,103.9
+S1_Internal,FY Q4,362.6,500.0,137.4
+S2_External,FY Q1,251.9,380.0,128.1
+S2_External,FY Q2,387.45,470.0,82.55
+S2_External,FY Q3,395.85,500.0,104.15
+S2_External,FY Q4,326.6,500.0,173.4

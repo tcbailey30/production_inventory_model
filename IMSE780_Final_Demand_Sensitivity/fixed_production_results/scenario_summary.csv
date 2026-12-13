@@ -1,0 +1,5 @@
+scenario,additional_demand,total_demand,fixed_annual_production,final_ending_inventory,required_final_reserve,total_reserve_shortfall_across_product_quarters,number_of_reserve_violations,status
+S0_Baseline,0,376,181,35,35,0,0,MEETS_RESERVES
+S1_Internal,9,385,181,26,35,11,3,RESERVE_VIOLATION
+S2_External,3,379,181,32,35,3,2,RESERVE_VIOLATION
+S3_Combined,12,388,181,23,35,14,4,RESERVE_VIOLATION

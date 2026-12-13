@@ -1,0 +1,5 @@
+scenario,additional_demand,total_demand,fixed_production_units,fixed_final_inventory,required_final_reserve,fixed_total_reserve_shortfall_across_quarters,fixed_reserve_violations,fixed_production_status,reoptimized_status,reoptimized_production_units,reoptimized_final_inventory,reoptimized_optimal_cost_CU
+S0_Baseline,0,376,181,35,35,0,0,MEETS_RESERVES,OPTIMAL,181,35,1331.95
+S1_Internal,9,385,181,26,35,11,3,RESERVE_VIOLATION,OPTIMAL,190,35,1449.35
+S2_External,3,379,181,32,35,3,2,RESERVE_VIOLATION,OPTIMAL,184,35,1361.80
+S3_Combined,12,388,181,23,35,14,4,RESERVE_VIOLATION,INFEASIBLE_OR_NO_PROVEN_OPTIMUM,,,

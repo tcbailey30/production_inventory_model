@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.vscode/
+IMSE780_Model_Results/
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.synctex.gz
