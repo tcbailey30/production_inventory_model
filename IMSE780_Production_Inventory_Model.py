@@ -1,3 +1,4 @@
+# Loading in all packages
 from __future__ import annotations
 
 import argparse
@@ -8,7 +9,7 @@ import sys
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
 
-
+# Providing input fields
 QUARTERS = ("FY Q1", "FY Q2", "FY Q3", "FY Q4")
 INTEGER_FIELDS = (
     "opening_inventory", "demand", "mandatory_demand", "flexible_demand",
@@ -62,12 +63,12 @@ def build_and_solve(products, data):
     pairs = [(p, t) for p in products for t in QUARTERS]
     count = len(pairs)
 
-    # Decision-vector ordering: [x(P1,Q1), ... x(P4,Q4), S(P1,Q1), ... S(P4,Q4)]
+# Decision-vector ordering: [x(P1,Q1), ... x(P4,Q4), S(P1,Q1), ... S(P4,Q4)]
     x_index = {pair: j for j, pair in enumerate(pairs)}
     s_index = {pair: count + j for j, pair in enumerate(pairs)}
     variable_count = 2 * count
 
-    # Objective: min sum_{i,t} (c_it*x_it + h_it*S_it)
+# Objective: min sum_{i,t} (c_it*x_it + h_it*S_it)
     objective = np.zeros(variable_count)
     for pair in pairs:
         objective[x_index[pair]] = data[pair]["production_cost_CU"]
@@ -83,9 +84,9 @@ def build_and_solve(products, data):
         lower.append(minimum)
         upper.append(maximum)
 
-    # CONSTRAINT 1: S_it = S_i,t-1 + x_it + receipts_it - demand_it
-    # Rearranged: S_it - x_it - S_i,t-1 = receipts_it - demand_it.
-    # For Q1, replace previous inventory with the fixed opening inventory.
+# CONSTRAINT 1: S_it = S_i,t-1 + x_it + receipts_it - demand_it
+# Rearranged: S_it - x_it - S_i,t-1 = receipts_it - demand_it.
+# For Q1, replace previous inventory with the fixed opening inventory.
     for p, t in pairs:
         item = data[p, t]
         coeffs = {s_index[p, t]: 1.0, x_index[p, t]: -1.0}
@@ -98,15 +99,15 @@ def build_and_solve(products, data):
             coeffs[s_index[p, previous]] = -1.0
         add_constraint(coeffs, minimum=rhs, maximum=rhs)
 
-    # CONSTRAINT 2: S_it >= reserve_floor_it
+# CONSTRAINT 2: S_it >= reserve_floor_it
     for pair in pairs:
         add_constraint({s_index[pair]: 1.0}, minimum=data[pair]["reserve_floor"])
 
-    # CONSTRAINT 3: x_it <= production_capacity_it
+# CONSTRAINT 3: x_it <= production_capacity_it
     for pair in pairs:
         add_constraint({x_index[pair]: 1.0}, maximum=data[pair]["production_capacity"])
 
-    # CONSTRAINT 4: sum_i (production_cost_it*x_it + holding_cost_it*S_it) <= budget_t
+# CONSTRAINT 4: sum_i (production_cost_it*x_it + holding_cost_it*S_it) <= budget_t
     for t in QUARTERS:
         coeffs = {}
         for p in products:
@@ -116,7 +117,7 @@ def build_and_solve(products, data):
         budget = data[products[0], t]["quarterly_budget_CU"]
         add_constraint(coeffs, maximum=budget)
 
-    # CONSTRAINT 5: x_it, S_it are nonnegative integers.
+# CONSTRAINT 5: x_it, S_it are nonnegative integers.
     constraints = LinearConstraint(np.vstack(rows), np.array(lower), np.array(upper))
     bounds = Bounds(np.zeros(variable_count), np.full(variable_count, np.inf))
     integrality = np.ones(variable_count, dtype=int)
