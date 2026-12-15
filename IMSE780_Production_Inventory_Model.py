@@ -1,31 +1,3 @@
-"""
-IMSE 780 — Deterministic Multi-Period Production and Inventory Model
---------------------------------------------------------------------
-Fictional products P1–P4, federal fiscal quarters FY Q1–FY Q4.
-
-Objective: minimize production costs + ending-inventory holding costs.
-Constraints:
-  (1) Inventory balance, including fixed receipts and required demand.
-  (2) Minimum ending-inventory reserve.
-  (3) Product-by-quarter production capacity.
-  (4) Quarter-wide spending budget.
-  (5) Production and inventory are nonnegative INTEGERS.
-
-This is a pure Integer Linear Program (ILP). It can be solved with a
-mixed-integer optimization solver, but it is not strictly a MILP until a
-meaningful continuous decision variable is added.
-
-All quantities/costs are fictional classroom inputs. No setup-cost,
-labor-cost, shortages, or real-world munitions data are modeled.
-
-Usage:
-    python -m pip install numpy scipy
-    python IMSE780_Production_Inventory_Model.py
-    python IMSE780_Production_Inventory_Model.py --inputs my_inputs.csv --output results
-
-Requires IMSE780_FY2027_Model_Inputs.csv alongside this script by default.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -46,7 +18,6 @@ COST_FIELDS = ("production_cost_CU", "holding_cost_CU", "quarterly_budget_CU")
 
 
 def load_inputs(path: Path):
-    """Read the workbook-derived input table and check basic consistency."""
     with path.open(newline="", encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         expected = {"product", "quarter", *INTEGER_FIELDS, *COST_FIELDS}
@@ -146,7 +117,6 @@ def build_and_solve(products, data):
         add_constraint(coeffs, maximum=budget)
 
     # CONSTRAINT 5: x_it, S_it are nonnegative integers.
-    # integrality=1 requires integer values; lower bounds enforce nonnegativity.
     constraints = LinearConstraint(np.vstack(rows), np.array(lower), np.array(upper))
     bounds = Bounds(np.zeros(variable_count), np.full(variable_count, np.inf))
     integrality = np.ones(variable_count, dtype=int)
@@ -158,14 +128,12 @@ def build_and_solve(products, data):
         raise RuntimeError(f"No proven optimal solution: {result.message}. "
                            "Check demand, reserves, production limits, and budgets.")
 
-    # Values are integers in theory; round within tight numerical tolerance.
     if np.max(np.abs(result.x - np.rint(result.x))) > 1e-6:
         raise RuntimeError("Solver returned a non-integer solution outside tolerance")
     solution = np.rint(result.x).astype(int)
     x = {pair: int(solution[x_index[pair]]) for pair in pairs}
     s = {pair: int(solution[s_index[pair]]) for pair in pairs}
 
-    # Independent verification of every modeled constraint.
     per_product_rows = []
     per_quarter_cost = {t: 0.0 for t in QUARTERS}
     for p in products:
