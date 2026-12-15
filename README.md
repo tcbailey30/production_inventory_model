@@ -1,5 +1,7 @@
 
-# IMSE 780 — Munitions Resource Allocation and Production Planning
+Munitions Resource Allocation and Production Planning 
+
+## Last Update for IMSE 780 Project: 14 December 2026
 
 ## Project Overview
 
